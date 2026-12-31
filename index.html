@@ -38,7 +38,12 @@ nav{border-radius:22px 22px 0 0;box-shadow:0 -6px 20px #0005}nav button{border-r
 .page{width:100%;background:#fffdf5;border:3px solid var(--gold);border-radius:12px;min-height:300px}
 input[type=file]{max-width:100%}
 #full{border-radius:30px;box-shadow:0 4px 18px #0008}#full[hidden]{display:none}
-</style></head><body>
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{margin:0;padding:18px 8px;background:var(--card);border-radius:22px}.tile b{display:block;font-size:2.2rem}
+.cover{position:fixed;inset:0;z-index:20;background:radial-gradient(circle,#0f5a45,#04201a 70%);color:#f5efdc;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:1.2rem}
+.cover b{font-size:5rem}.moon{animation:fl 2s ease-in-out infinite alternate}@keyframes fl{to{transform:translateY(-18px) scale(1.1);filter:drop-shadow(0 0 30px #e3bc5a)}}
+#splash i{height:5px;width:200px;background:#e3bc5a;border-radius:9px;transform-origin:right;animation:ld 5s linear forwards}@keyframes ld{from{transform:scaleX(0)}}
+</style></head><body><div id="splash" class="cover"><b class="moon">🌙</b><h1>نُوران</h1><p>اجعل يومك عامراً بذكر الله</p><i></i></div>
 <main id="app"></main><div id="toast" hidden role="status"></div><audio id="full" controls hidden></audio><nav id="nav"></nav>
 <script>
 const $=s=>document.querySelector(s);
@@ -83,7 +88,7 @@ ${btn("S.vib^=1;save();draw()",'اهتزاز',S.vib)}${btn("S.snd^=1;save();draw
 azk(){const names=Object.keys(C).concat('المفضلة');
 const list=cat=='المفضلة'?Object.keys(C).flatMap(c=>C[c].map((a,i)=>[c,i])).filter(([c,i])=>S.fav[c+i]):C[cat].map((a,i)=>[cat,i]);
 return `<h2>الأذكار</h2><div style="text-align:center">${names.map(n=>btn(`cat='${n}';draw();scrollTo(0,0)`,n,n==cat)).join('')}</div>`+(list.map(([c,i])=>{const a=C[c][i],key=c+i,n=S.done[key]||0;return `<div class="c"><p class="z">${a[0]}</p><small>${a[2]}</small>${btn(`count('${key}',${a[1]})`,n>=a[1]?'تم ✓':n+' / '+a[1],1)}${btn(`S.fav['${key}']^=1;save();draw()`,S.fav[key]?'♥ في المفضلة':'♡ مفضلة')}</div>`}).join('')||'<div class="c">اضغط ♡ على أي ذكر ليظهر هنا</div>')},
-set(){return `<h2>الإعدادات</h2><div class="c">${btn('S.light^=1;save();draw()',S.light?'الوضع الليلي':'الوضع النهاري')}</div><div class="c"><h2>الدعم والتواصل معنا</h2><a class="b" href="https://t.me/NEXORA5Games" target="_blank" rel="noopener">Telegram: @NEXORA5Games</a></div><div class="c">نُوران، الإصدار 1.5<small>NEXORA5Games</small></div>`}};
+set(){return `<h2>الإعدادات</h2><div class="c">${btn('S.light^=1;save();draw()',S.light?'الوضع الليلي':'الوضع النهاري')}</div><div class="c"><h2>الدعم والتواصل معنا</h2><a class="b" href="https://t.me/NEXORA5Games" target="_blank" rel="noopener">Telegram: @NEXORA5Games</a></div><div class="c">نُوران، الإصدار 1.7<small>NEXORA5Games</small></div>`}};
 
 const API='https://api.alquran.cloud/v1/';
 let list,sur,au=new Audio(),at=-1,rep=0;
@@ -172,9 +177,9 @@ function count(key,max){roll();const n=S.done[key]||0;if(n<max){S.done[key]=n+1;
 function beep(f,d){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function tap(){roll();S.c[S.cur]=(S.c[S.cur]||0)+1;save();buzz();if(S.snd)beep(600,.08);draw()}
 function remind(n){S.every=n;S.next=Date.now()+n*6e4;save();if(n)beep(520,.6)}
-setInterval(()=>{if(S.every&&Date.now()>=S.next){S.next=Date.now()+S.every*6e4;save();salSound();buzz();const t=$('#toast');t.textContent=phrase();t.hidden=false;setTimeout(()=>t.hidden=true,8000)}},1000);
-function go(t){tab=t;pg=0;draw();scrollTo(0,0)}
-function draw(){roll();document.documentElement.classList.toggle('light',!!S.light);$('#app').innerHTML=V[tab]();$('#nav').innerHTML=[['home','الرئيسية'],['seb','السبحة'],['q','القرآن'],['azk','الأذكار'],['qb','القبلة'],['learn','تعلّم'],['set','الإعدادات']].map(x=>btn(`go('${x[0]}')`,x[1],tab==x[0])).join('')}
+setInterval(()=>{if(S.every&&Date.now()>=S.next){S.next=Date.now()+S.every*6e4;save();if(!window.Android)salSound();buzz();const t=$('#toast');t.textContent=phrase();t.hidden=false;setTimeout(()=>t.hidden=true,8000)}},1000);
+function go(t){tab=t;pg=0;ac2=null;sur=null;pr=null;draw();scrollTo(0,0)}
+function draw(){roll();document.documentElement.classList.toggle('light',!!S.light);$('#app').innerHTML=V[tab]();$('#nav').innerHTML=[['home','الرئيسية'],['q','القرآن'],['azk','الأذكار'],['set','الإعدادات']].map(x=>btn(`go('${x[0]}')`,x[1],tab==x[0])).join('')}
 // صور المصحف
 let pg=0,view='';
 function mushaf(n){pg=Math.min(604,Math.max(1,n||1));S.page=pg;save();tab='q';draw();scrollTo(0,0)}
@@ -189,11 +194,37 @@ u=(await get('ayah/33:56/ar.'+v)).audio;
 sal.src=u;await sal.play()}catch(e){beep(520,1.2)}}
 const PH=['اللهم صل وسلم على نبينا محمد','صلى الله عليه وسلم','اللهم صل على محمد وعلى آل محمد','سبحان الله','سبحان الله وبحمده','الحمد لله','لا إله إلا الله','الله أكبر','أستغفر الله'];
 const phrase=()=>S.phrase||PH[0];
-const sync=()=>{if(window.Android)Android.remind(S.every,phrase())};
+let sync=()=>{if(window.Android)Android.remind(S.every,phrase())};
 const remind0=remind;remind=n=>{remind0(n);sync()};
 const home1=V.home;V.home=()=>home1()+`<div class="c"><h2>نص التذكير</h2><select aria-label="نص التذكير" style="max-width:100%" onchange="S.phrase=this.value;save();sync()">${PH.map(t=>`<option ${t==phrase()?'selected':''}>${t}</option>`).join('')}</select><h2>صوت التلاوة داخل التطبيق</h2><select aria-label="القارئ" onchange="S.voice=this.value;save();salSound()">${R.map(r=>`<option value="${r[0]}" ${r[0]==(S.voice||'alafasy')?'selected':''}>${r[1]}</option>`).join('')}</select>${btn('salSound()','▶ جرّب')}<small>${window.Android?'الإشعار يصلك حتى والتطبيق مقفول':'للإشعار والتطبيق مقفول ثبّت نسخة Android'}</small></div>`;
 // إيقاف المشغل عند التنقل
 const draw0=draw;draw=function(){const v=[tab,pr,sur&&sur[0].number,pg].join();if(view&&v!=view){const f=$('#full');f.pause();f.removeAttribute('src');f.hidden=true;au.pause()}view=v;draw0()};
+
+// ترتيب الواجهة
+C['أدعية'].push(['اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ',1,B],['اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ',1,'أبو داود'],['اللَّهُمَّ اغْفِرْ لِي وَارْحَمْنِي وَاهْدِنِي وَعَافِنِي وَارْزُقْنِي',1,Ms],['اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ زَوَالِ نِعْمَتِكَ، وَتَحَوُّلِ عَافِيَتِكَ، وَفُجَاءَةِ نِقْمَتِكَ، وَجَمِيعِ سَخَطِكَ',1,Ms],['اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',1,'الترمذي']);
+C['الكرب']=[['لَا إِلَهَ إِلَّا اللَّهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ السَّمَاوَاتِ وَرَبُّ الْأَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيمِ',1,'البخاري ومسلم']];
+C['المسجد']=[['عند الدخول: اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ',1,Ms],['عند الخروج: اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ',1,Ms]];
+C['الخلاء']=[['عند الدخول: اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ',1,'البخاري ومسلم'],['عند الخروج: غُفْرَانَكَ',1,D]];
+const tile=(f,i,t)=>`<button class="tile" onclick="${f}"><b>${i}</b>${t}</button>`;
+const say=t=>{if(window.Android){if(Android.say)Android.say(t);else alert('حدّث تطبيق Android لتشغيل الصوت')}else if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.85;speechSynthesis.speak(u)}};
+salSound=()=>say(phrase());
+V.home=()=>{const d=new Date(),m=M[d.getDate()%M.length];return `<h1>نُوران</h1><div class="c"><h2>${d.getHours()<12?'صباح الخير':'مساء الخير'}</h2><p class="z">${m[0]}</p><small>${m[1]}</small></div><div class="grid">${[['q','📖','القرآن'],['azk','🤲','الأذكار والأدعية'],['seb','📿','السبحة'],['rem','🔔','التذكير'],['st','📚','قصص الأنبياء'],['qb','🕋','القبلة'],['learn','🧎','تعلّم الصلاة'],['set','⚙️','الإعدادات']].map(x=>tile(`go('${x[0]}')`,x[1],x[2])).join('')}</div>`};
+V.rem=()=>`<h2>التذكير</h2><div class="c">كل كام دقيقة؟<br><select aria-label="مدة التذكير" onchange="remind(+this.value)">${[0,5,10,15,30,60,120,180].map(n=>`<option value="${n}" ${n==S.every?'selected':''}>${n?'كل '+n+' دقيقة':'متوقف'}</option>`).join('')}</select></div><div class="c">النص الذي يُنطق<br><select aria-label="نص التذكير" style="max-width:100%" onchange="S.phrase=this.value;save();sync()">${PH.map(t=>`<option ${t==phrase()?'selected':''}>${t}</option>`).join('')}</select><br>${btn('salSound()','▶ استمع')}<small>النطق بصوت التليفون الآلي</small></div>`;
+let ac2=null;
+V.azk=()=>{if(!ac2)return `<h2>الأذكار والأدعية</h2><div class="grid">${Object.keys(C).concat('المفضلة').map(n=>tile(`ac2='${n}';draw();scrollTo(0,0)`,'☘️',n)).join('')}</div>`;
+const l=ac2=='المفضلة'?Object.keys(C).flatMap(c=>C[c].map((a,i)=>[c,i])).filter(([c,i])=>S.fav[c+i]):C[ac2].map((a,i)=>[ac2,i]);
+return btn('ac2=null;draw()','رجوع للأقسام')+`<h2>${ac2}</h2>`+(l.map(([c,i])=>{const a=C[c][i],k=c+i,n=S.done[k]||0;return `<div class="c"><p class="z">${a[0]}</p><small>${a[2]}</small>${btn(`count('${k}',${a[1]})`,n>=a[1]?'تم ✓':n+' / '+a[1],1)}${btn(`S.fav['${k}']^=1;save();draw()`,S.fav[k]?'♥':'♡')}</div>`}).join('')||'<div class="c">اضغط ♡ على أي ذكر ليظهر هنا</div>')};
+const set0=V.set;V.set=()=>set0()+`<div class="c">${btn('guide(0)','دليل الاستخدام')}${btn("window.Android&&Android.exit?Android.exit():alert('أغلق الصفحة للخروج')",'خروج من التطبيق')}</div>`;
+const G=[['🌙','أهلاً بك في نُوران. من الرئيسية اضغط على أي مربع لتدخل القسم.'],['📖','في القرآن: ابحث عن سورة، أو افتح المصحف المصوّر، واختر الشيخ.'],['🔔','في التذكير: اختر المدة والنص، واسمح بالإشعارات.'],['📿','السبحة والأذكار: اضغط للعدّ، و♡ لحفظ الذكر في المفضلة.'],['🕋','القبلة: اضغط «حدد موقعي» وضع التليفون مسطحاً.']];
+function guide(i){let o=$('#guide');if(!o){o=document.createElement('div');o.id='guide';o.className='cover';document.body.append(o)}if(i>=G.length){o.remove();S.seen=1;save();return}o.innerHTML=`<b>${G[i][0]}</b><p>${G[i][1]}</p><div>${btn(`guide(${i+1})`,i==G.length-1?'ابدأ':'التالي',1)}${btn(`guide(${G.length})`,'تخطي')}</div>`}
+setTimeout(()=>{const x=$('#splash');if(x)x.remove();if(!S.seen)guide(0)},5000);
+
+// أصوات المشايخ: آية تتضمن معنى العبارة المختارة
+const AY=['33:56','33:56','33:56','30:17','15:98','1:2','47:19','17:111','4:106'];
+const ayUrl=async()=>(await get('ayah/'+AY[Math.max(0,PH.indexOf(phrase()))]+'/ar.'+(S.voice&&S.voice!='mine'?S.voice:'alafasy'))).audio;
+salSound=async()=>{try{sal.src=await ayUrl();await sal.play()}catch(e){const t=$('#toast');t.textContent='تعذّر تشغيل الصوت. تأكد من الإنترنت.';t.hidden=false;setTimeout(()=>t.hidden=true,4000)}};
+const sync0=sync;sync=()=>{sync0();if(window.Android&&Android.voice)ayUrl().then(u=>Android.voice(u)).catch(()=>{})};
+V.rem=()=>`<h2>التذكير</h2><div class="c">كل كام دقيقة؟<br><select aria-label="مدة التذكير" onchange="remind(+this.value)">${[0,5,10,15,30,60,120,180].map(n=>`<option value="${n}" ${n==S.every?'selected':''}>${n?'كل '+n+' دقيقة':'متوقف'}</option>`).join('')}</select></div><div class="c">نص التذكير<br><select aria-label="نص التذكير" style="max-width:100%" onchange="S.phrase=this.value;save();sync()">${PH.map(t=>`<option ${t==phrase()?'selected':''}>${t}</option>`).join('')}</select></div><div class="c">اختر الشيخ<br><select aria-label="الشيخ" onchange="S.voice=this.value;save();sync();salSound()">${R.map(r=>`<option value="${r[0]}" ${r[0]==(S.voice||'alafasy')?'selected':''}>${r[1]}</option>`).join('')}</select><br>${btn('salSound()','▶ استمع')}<small>الشيخ يتلو آية قرآنية تناسب النص المختار</small></div>`;
 
 draw();
 sync();
