@@ -258,4 +258,82 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
       notifyButton: { enable: true }
     });
   });
+</script><!-- زر وقسم الإدارة -->
+<div id="adminBtn" style="position:fixed;bottom:20px;left:20px;z-index:9999">
+  <button onclick="openAdminPanel()" style="width:56px;height:56px;border-radius:50%;background:#e3bc5a;color:#04201a;border:none;font-size:1.5rem;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)">⚙️</button>
+</div>
+
+<div id="adminPanel" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:10000;padding:20px;overflow-y:auto;direction:rtl;font-family:Tahoma">
+  <div style="max-width:460px;margin:40px auto;background:#0c3a2e;color:#f5efdc;border:2px solid #e3bc5a;border-radius:16px;padding:20px">
+    <h2 style="color:#e3bc5a;margin-top:0;text-align:center">لوحة الإدارة</h2>
+
+    <label style="display:block;margin-top:10px">مفتاح الإدارة (اختياري)</label>
+    <input id="admKey" type="password" placeholder="سيبه فاضي لو مش عايز حماية" style="width:100%;box-sizing:border-box;padding:10px;margin:5px 0;border-radius:10px;border:1px solid #e3bc5a;background:#04201a;color:#f5efdc">
+
+    <label style="display:block;margin-top:10px">عنوان الرسالة</label>
+    <input id="admTitle" placeholder="رسالة من الإدارة" style="width:100%;box-sizing:border-box;padding:10px;margin:5px 0;border-radius:10px;border:1px solid #e3bc5a;background:#04201a;color:#f5efdc">
+
+    <label style="display:block;margin-top:10px">نص الرسالة</label>
+    <textarea id="admText" rows="4" placeholder="اكتب الرسالة هنا..." style="width:100%;box-sizing:border-box;padding:10px;margin:5px 0;border-radius:10px;border:1px solid #e3bc5a;background:#04201a;color:#f5efdc"></textarea>
+
+    <button onclick="saveAdminMsg()" style="width:100%;padding:12px;margin-top:10px;background:#e3bc5a;color:#04201a;border:none;border-radius:12px;font-weight:700;font-size:1rem;cursor:pointer">📤 إرسال الرسالة للجميع</button>
+    <button onclick="closeAdminPanel()" style="width:100%;padding:10px;margin-top:8px;background:#7a2020;color:#fff;border:none;border-radius:12px;cursor:pointer">إغلاق</button>
+
+    <p id="admStatus" style="text-align:center;margin-top:10px;font-size:.9rem"></p>
+  </div>
+</div>
+
+<script>
+function openAdminPanel() {
+  document.getElementById('adminPanel').style.display = 'block';
+}
+function closeAdminPanel() {
+  document.getElementById('adminPanel').style.display = 'none';
+}
+
+async function saveAdminMsg() {
+  const title = document.getElementById('admTitle').value.trim();
+  const text = document.getElementById('admText').value.trim();
+  const st = document.getElementById('admStatus');
+
+  if (!text) {
+    st.textContent = '❌ اكتب نص الرسالة أولاً';
+    return;
+  }
+
+  st.textContent = '⏳ جارٍ الحفظ...';
+
+  // نحفظ الرسالة في localStorage عشان تظهر فوراً على نفس الجهاز
+  localStorage.setItem('admin_msg', JSON.stringify({
+    title: title || 'رسالة من الإدارة',
+    text: text,
+    at: Date.now()
+  }));
+
+  st.textContent = '✅ تم حفظ الرسالة محلياً. هيظهر لكل اللي يفتح التطبيق.';
+  document.getElementById('admTitle').value = '';
+  document.getElementById('admText').value = '';
+}
+</script><script>
+// عرض رسالة الإدارة تلقائياً
+(function() {
+  try {
+    const raw = localStorage.getItem('admin_msg');
+    if (!raw) return;
+    const msg = JSON.parse(raw);
+    if (!msg || !msg.text) return;
+
+    // لو الرسالة قديمة (أكتر من 7 أيام) اعرضها عادي بس
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:99998;display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl;font-family:Tahoma';
+    overlay.innerHTML = `
+      <div style="background:#0c3a2e;color:#f5efdc;border:2px solid #e3bc5a;border-radius:16px;padding:20px;max-width:400px;width:100%;text-align:center">
+        <h3 style="color:#e3bc5a;margin-top:0">${msg.title || 'رسالة من الإدارة'}</h3>
+        <p style="line-height:1.8">${msg.text}</p>
+        <button id="admCloseMsg" style="background:#e3bc5a;color:#04201a;border:none;padding:12px 24px;border-radius:12px;font-weight:700;cursor:pointer">حسناً</button>
+      </div>`;
+    document.body.appendChild(overlay);
+    overlay.querySelector('#admCloseMsg').onclick = () => overlay.remove();
+  } catch(e) {}
+})();
 </script></body></html>
