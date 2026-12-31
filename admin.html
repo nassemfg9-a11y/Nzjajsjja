@@ -1,28 +1,35 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة إدارة نُوران</title>
-<style>body{margin:0 auto;max-width:480px;padding:16px;background:#04201a;color:#f5efdc;font-family:Tahoma,sans-serif}h1,h3{color:#e3bc5a}input,textarea,button{width:100%;box-sizing:border-box;font:1rem Tahoma;padding:11px;margin:5px 0;border-radius:12px;border:1px solid #e3bc5a;background:#0c3a2e;color:#f5efdc}button{background:#e3bc5a;color:#04201a;font-weight:700}input[type=checkbox]{width:auto}label{display:block}[hidden]{display:none}</style></head><body>
-<h1>لوحة الإدارة</h1>
-<div id="login"><input id="tok" type="password" placeholder="مفتاح GitHub (Token)"><button onclick="load()">دخول</button></div>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إدارة نُوران</title>
+<style>body{margin:0 auto;max-width:480px;padding:16px;background:#04201a;color:#f5efdc;font-family:Tahoma,sans-serif}h3{color:#e3bc5a}input,textarea,select,button{width:100%;box-sizing:border-box;font:1rem Tahoma;padding:11px;margin:5px 0;border-radius:12px;border:1px solid #e3bc5a;background:#0c3a2e;color:#f5efdc}button{background:#e3bc5a;color:#04201a;font-weight:700}input[type=checkbox]{width:auto}label{display:block}[hidden]{display:none}.u{border:1px solid #e3bc5a55;border-radius:12px;padding:8px;margin:6px 0}</style></head><body>
+<h2>لوحة الإدارة</h2>
+<div id="login"><input id="em" type="email" placeholder="البريد"><input id="pw" type="password" placeholder="كلمة السر"><button onclick="login()">دخول</button></div>
 <div id="panel" hidden>
-<h3>رسالة باسم الإدارة</h3><input id="title" placeholder="العنوان"><textarea id="text" rows="3" placeholder="اكتب الرسالة"></textarea><label>توصل إمتى (سيبها فاضية = الآن)<input id="at" type="datetime-local"></label><button onclick="send()">إرسال الرسالة</button>
-<h3>شكل التطبيق</h3><label><input id="custom" type="checkbox"> استخدم ألواني</label><label>لون الأزرار<input id="gold" type="color" value="#e3bc5a"></label><label>لون الخلفية<input id="bg" type="color" value="#04201a"></label>
-<h3>إخفاء أقسام</h3><div id="secs"></div>
-<h3>حظر مستخدمين</h3><textarea id="ban" rows="3" placeholder="رقم مستخدم في كل سطر"></textarea>
-<button onclick="save()">حفظ الإعدادات</button></div>
-<p id="st" role="status"></p>
+<h3>إرسال رسالة</h3><select id="to"></select><input id="title" placeholder="العنوان"><textarea id="text" placeholder="الرسالة"></textarea><label>صورة (اختياري)<input id="img" type="file" accept="image/*"></label><label>الموعد (فاضي = الآن)<input id="at" type="datetime-local"></label><button onclick="send()">إرسال</button>
+<h3>المستخدمون: <span id="n">0</span></h3><div id="users"></div>
+<h3>شكل التطبيق</h3><label><input id="custom" type="checkbox"> ألواني</label><label>الأزرار<input id="gold" type="color" value="#e3bc5a"></label><label>الخلفية<input id="bg" type="color" value="#04201a"></label>
+<h3>بطاقة في الرئيسية</h3><input id="ct" placeholder="العنوان"><textarea id="cx" placeholder="النص"></textarea><label>صورة<input id="ci" type="file" accept="image/*"></label>
+<h3>إخفاء أقسام</h3><div id="secs"></div><button onclick="saveCfg()">حفظ الشكل</button></div>
+<p id="st" role="status" style="position:sticky;bottom:0;background:#04201a"></p>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="fb-config.js"></script>
 <script>
-const $=i=>document.getElementById(i),S=[['q','القرآن'],['azk','الأذكار'],['seb','السبحة'],['rem','التذكير'],['st','القصص'],['qb','القبلة'],['learn','التعلم']];
-const API=`https://api.github.com/repos/${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]}/contents/config.json`;
-let c={},sha;
-$('secs').innerHTML=S.map(s=>`<label><input type="checkbox" value="${s[0]}"> ${s[1]}</label>`).join('');
-const head=()=>({Authorization:'Bearer '+$('tok').value.trim(),Accept:'application/vnd.github+json'});
-const say=t=>$('st').textContent=t;
-async function load(){say('جارٍ الدخول…');try{const me=await fetch(API.replace('/contents/config.json',''),{headers:head()});const repo=await me.json();if(!me.ok||!repo.permissions?.push)throw 0;
-const r=await fetch(API,{headers:head(),cache:'no-store'});if(r.ok){const j=await r.json();sha=j.sha;c=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,'')),x=>x.charCodeAt(0))))}else if(r.status!=404)throw 0;
-$('custom').checked=!!c.gold;if(c.gold){$('gold').value=c.gold;$('bg').value=c.bg}$('ban').value=(c.banned||[]).join('\n');document.querySelectorAll('#secs input').forEach(x=>x.checked=(c.hidden||[]).includes(x.value));
-$('login').hidden=true;$('panel').hidden=false;say('')}catch(e){say('فشل الدخول. تأكد من المفتاح وصلاحياته.')}}
-async function put(){c.v=Date.now();say('جارٍ الحفظ…');const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(c))));
-const r=await fetch(API,{method:'PUT',headers:head(),body:JSON.stringify({message:'admin update',content:b,sha})}).catch(()=>null);
-if(r&&r.ok){sha=(await r.json()).content.sha;say('تم ✓ يظهر للناس خلال دقائق')}else say('لم يتم الحفظ. حدّث الصفحة وحاول مرة أخرى.')}
-function send(){const t=$('text').value.trim();if(!t){say('اكتب الرسالة أولاً');return}c.msg={id:Date.now(),title:$('title').value.trim(),text:t,at:$('at').value?new Date($('at').value).getTime():Date.now()};put()}
-function save(){const on=$('custom').checked;c.gold=on?$('gold').value:'';c.bg=on?$('bg').value:'';c.hidden=[...document.querySelectorAll('#secs input:checked')].map(x=>x.value);c.banned=$('ban').value.split('\n').map(x=>x.trim()).filter(Boolean);put()}
+const A=firebase.initializeApp(firebase.cfg,'admin'),auth=A.auth(),db=A.firestore(),$=i=>document.getElementById(i),say=t=>$('st').textContent=t;
+let users=[],bans=new Set(),cfg={};
+$('secs').innerHTML=[['q','القرآن'],['azk','الأذكار'],['seb','السبحة'],['rem','التذكير'],['st','القصص'],['qb','القبلة'],['learn','التعلم']].map(s=>`<label><input type="checkbox" value="${s[0]}"> ${s[1]}</label>`).join('');
+const fail=e=>say('خطأ: '+(e.code||e.message));
+function login(){auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).catch(fail)}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function list(){$('n').textContent=users.length;const v=$('to').value;$('to').innerHTML='<option value="all">كل المستخدمين</option>'+users.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('');$('to').value=v||'all';
+$('users').innerHTML=users.map(u=>`<div class="u">${esc(u.name)} <small>${u.id.slice(0,6)} · آخر دخول ${new Date(u.seen).toLocaleDateString('ar-EG')}</small><button onclick="pick('${u.id}')">راسله</button><button onclick="ban('${u.id}')">${bans.has(u.id)?'فك الحظر':'حظر'}</button></div>`).join('')}
+function pick(id){$('to').value=id;scrollTo(0,0)}
+function ban(id){const d=db.doc('bans/'+id);(bans.has(id)?d.delete():d.set({at:Date.now()})).catch(fail)}
+auth.onAuthStateChanged(u=>{if(!u)return;
+db.collection('users').onSnapshot(q=>{$('login').hidden=true;$('panel').hidden=false;users=q.docs.map(d=>({id:d.id,...d.data()}));list()},fail);
+db.collection('bans').onSnapshot(q=>{bans=new Set(q.docs.map(d=>d.id));list()},fail);
+db.doc('config/app').get().then(s=>{cfg=s.data()||{};$('custom').checked=!!cfg.gold;if(cfg.gold){$('gold').value=cfg.gold;$('bg').value=cfg.bg}$('ct').value=cfg.card?.title||'';$('cx').value=cfg.card?.text||'';document.querySelectorAll('#secs input').forEach(x=>x.checked=(cfg.hidden||[]).includes(x.value))}).catch(fail)});
+async function pic(input){const f=input.files[0];if(!f)return'';const b=await createImageBitmap(f),k=Math.min(1,800/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.7);if(d.length>700000)throw{message:'الصورة كبيرة'};return d}
+async function send(){try{const now=Date.now(),m={to:$('to').value,title:$('title').value.trim(),text:$('text').value.trim(),img:await pic($('img')),at:$('at').value?new Date($('at').value).getTime():now};if(!m.text&&!m.img)return say('اكتب رسالة أو اختر صورة');say('جارٍ الإرسال…');
+await db.collection('messages').add(m);if(m.to=='all')await db.doc('public/latest').set({id:now,title:m.title,text:m.text||'صورة جديدة',at:m.at});say('تم الإرسال ✓');$('text').value='';$('img').value=''}catch(e){fail(e)}}
+async function saveCfg(){try{const on=$('custom').checked,img=await pic($('ci'))||(($('ct').value||$('cx').value)&&cfg.card?.img)||'';cfg={v:Date.now(),gold:on?$('gold').value:'',bg:on?$('bg').value:'',hidden:[...document.querySelectorAll('#secs input:checked')].map(x=>x.value),card:{title:$('ct').value.trim(),text:$('cx').value.trim(),img}};await db.doc('config/app').set(cfg);say('تم الحفظ ✓')}catch(e){fail(e)}}
 </script></body></html>
