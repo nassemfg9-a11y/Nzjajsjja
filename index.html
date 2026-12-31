@@ -88,7 +88,7 @@ ${btn("S.vib^=1;save();draw()",'اهتزاز',S.vib)}${btn("S.snd^=1;save();draw
 azk(){const names=Object.keys(C).concat('المفضلة');
 const list=cat=='المفضلة'?Object.keys(C).flatMap(c=>C[c].map((a,i)=>[c,i])).filter(([c,i])=>S.fav[c+i]):C[cat].map((a,i)=>[cat,i]);
 return `<h2>الأذكار</h2><div style="text-align:center">${names.map(n=>btn(`cat='${n}';draw();scrollTo(0,0)`,n,n==cat)).join('')}</div>`+(list.map(([c,i])=>{const a=C[c][i],key=c+i,n=S.done[key]||0;return `<div class="c"><p class="z">${a[0]}</p><small>${a[2]}</small>${btn(`count('${key}',${a[1]})`,n>=a[1]?'تم ✓':n+' / '+a[1],1)}${btn(`S.fav['${key}']^=1;save();draw()`,S.fav[key]?'♥ في المفضلة':'♡ مفضلة')}</div>`}).join('')||'<div class="c">اضغط ♡ على أي ذكر ليظهر هنا</div>')},
-set(){return `<h2>الإعدادات</h2><div class="c">${btn('S.light^=1;save();draw()',S.light?'الوضع الليلي':'الوضع النهاري')}</div><div class="c"><h2>الدعم والتواصل معنا</h2><a class="b" href="https://t.me/NEXORA5Games" target="_blank" rel="noopener">Telegram: @NEXORA5Games</a></div><div class="c">نُوران، الإصدار 1.7<small>NEXORA5Games</small></div>`}};
+set(){return `<h2>الإعدادات</h2><div class="c">${btn('S.light^=1;save();draw()',S.light?'الوضع الليلي':'الوضع النهاري')}</div><div class="c"><h2>الدعم والتواصل معنا</h2><a class="b" href="https://t.me/NEXORA5Games" target="_blank" rel="noopener">Telegram: @NEXORA5Games</a></div><div class="c">نُوران، الإصدار 1.8<small>NEXORA5Games</small></div>`}};
 
 const API='https://api.alquran.cloud/v1/';
 let list,sur,au=new Audio(),at=-1,rep=0;
@@ -225,6 +225,10 @@ const ayUrl=async()=>(await get('ayah/'+AY[Math.max(0,PH.indexOf(phrase()))]+'/a
 salSound=async()=>{try{sal.src=await ayUrl();await sal.play()}catch(e){const t=$('#toast');t.textContent='تعذّر تشغيل الصوت. تأكد من الإنترنت.';t.hidden=false;setTimeout(()=>t.hidden=true,4000)}};
 const sync0=sync;sync=()=>{sync0();if(window.Android&&Android.voice)ayUrl().then(u=>Android.voice(u)).catch(()=>{})};
 V.rem=()=>`<h2>التذكير</h2><div class="c">كل كام دقيقة؟<br><select aria-label="مدة التذكير" onchange="remind(+this.value)">${[0,5,10,15,30,60,120,180].map(n=>`<option value="${n}" ${n==S.every?'selected':''}>${n?'كل '+n+' دقيقة':'متوقف'}</option>`).join('')}</select></div><div class="c">نص التذكير<br><select aria-label="نص التذكير" style="max-width:100%" onchange="S.phrase=this.value;save();sync()">${PH.map(t=>`<option ${t==phrase()?'selected':''}>${t}</option>`).join('')}</select></div><div class="c">اختر الشيخ<br><select aria-label="الشيخ" onchange="S.voice=this.value;save();sync();salSound()">${R.map(r=>`<option value="${r[0]}" ${r[0]==(S.voice||'alafasy')?'selected':''}>${r[1]}</option>`).join('')}</select><br>${btn('salSound()','▶ استمع')}<small>الشيخ يتلو آية قرآنية تناسب النص المختار</small></div>`;
+
+// تذكير الصلاة على النبي داخل قسم الأذكار
+function salawat(){S.phrase=PH[1];save();go('rem');sync()}
+const azk1=V.azk;V.azk=()=>azk1()+(ac2?'':`<button class="tile" style="width:100%;margin-top:12px" onclick="salawat()"><b>🔔</b>تذكير: صلِّ على محمد ﷺ</button>`);
 
 draw();
 sync();
