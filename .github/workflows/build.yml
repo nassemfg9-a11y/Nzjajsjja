@@ -26,7 +26,7 @@ jobs:
           android {
             namespace 'com.nexora.nooran'
             compileSdk 34
-            defaultConfig { applicationId 'com.nexora.nooran'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.5' }
+            defaultConfig { applicationId 'com.nexora.nooran'; minSdk 26; targetSdk 34; versionCode 4; versionName '1.8' }
           }
           X
           cat > app/app/src/main/AndroidManifest.xml <<'X'
@@ -37,6 +37,8 @@ jobs:
             <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
             <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
             <uses-permission android:name="android.permission.VIBRATE"/>
+            <uses-permission android:name="android.permission.WAKE_LOCK"/>
+            <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
             <application android:label="نُوران" android:icon="@drawable/ic" android:theme="@android:style/Theme.Material.NoActionBar">
               <activity android:name=".Main" android:exported="true" android:configChanges="orientation|screenSize">
                 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
@@ -79,6 +81,10 @@ jobs:
               else requestPermissions(new String[]{"android.permission.ACCESS_FINE_LOCATION"}, 1);
             }
             @JavascriptInterface
+            public void voice(String u) { getSharedPreferences("s", 0).edit().putString("u", u).apply(); }
+            @JavascriptInterface
+            public void exit() { runOnUiThread(() -> finishAffinity()); }
+            @JavascriptInterface
             public void remind(int minutes, String text) {
               android.content.SharedPreferences p = getSharedPreferences("s", 0);
               if (p.getInt("m", 0) == minutes && text.equals(p.getString("t", ""))) return;
@@ -93,6 +99,17 @@ jobs:
           import android.app.*;
           import android.content.*;
           public class Remind extends BroadcastReceiver {
+            static android.media.MediaPlayer mp;
+            static void play(String u, PendingResult done) {
+              if (mp != null) { mp.release(); mp = null; }
+              if (u.startsWith("https://")) try {
+                mp = new android.media.MediaPlayer();
+                mp.setDataSource(u);
+                mp.setOnPreparedListener(android.media.MediaPlayer::start);
+                mp.prepareAsync();
+              } catch (Exception e) {}
+              new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(done::finish, 9000);
+            }
             static void schedule(Context c) {
               AlarmManager a = c.getSystemService(AlarmManager.class);
               PendingIntent i = PendingIntent.getBroadcast(c, 1, new Intent(c, Remind.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
@@ -103,11 +120,16 @@ jobs:
             public void onReceive(Context c, Intent in) {
               if (!Intent.ACTION_BOOT_COMPLETED.equals(in.getAction())) {
                 NotificationManager n = c.getSystemService(NotificationManager.class);
-                n.createNotificationChannel(new NotificationChannel("z", "التذكير", NotificationManager.IMPORTANCE_HIGH));
+                NotificationChannel ch = new NotificationChannel("h", "التذكير بصوت الشيخ", NotificationManager.IMPORTANCE_HIGH);
+                ch.setSound(null, null);
+                ch.enableVibration(true);
+                ch.setVibrationPattern(new long[]{0, 300, 200, 300});
+                n.createNotificationChannel(ch);
                 PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, Main.class), PendingIntent.FLAG_IMMUTABLE);
-                n.notify(1, new Notification.Builder(c, "z").setSmallIcon(android.R.drawable.ic_popup_reminder)
+                n.notify(1, new Notification.Builder(c, "h").setSmallIcon(android.R.drawable.ic_popup_reminder)
                   .setContentTitle("نُوران").setContentText(c.getSharedPreferences("s", 0).getString("t", ""))
-                  .setContentIntent(open).setAutoCancel(true).build());
+                  .setCategory(Notification.CATEGORY_REMINDER).setVisibility(Notification.VISIBILITY_PUBLIC).setContentIntent(open).setAutoCancel(true).build());
+                play(c.getSharedPreferences("s", 0).getString("u", ""), goAsync());
               }
               schedule(c);
             }
