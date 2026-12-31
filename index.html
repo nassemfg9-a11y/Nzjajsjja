@@ -230,6 +230,16 @@ V.rem=()=>`<h2>التذكير</h2><div class="c">كل كام دقيقة؟<br><se
 function salawat(){S.phrase=PH[1];save();go('rem');sync()}
 const azk1=V.azk;V.azk=()=>azk1()+(ac2?'':`<button class="tile" style="width:100%;margin-top:12px" onclick="salawat()"><b>🔔</b>تذكير: صلِّ على محمد ﷺ</button>`);
 
+// مدة مخصصة، تقييم، خصوصية، مشاركة، خروج
+const rem1=V.rem;V.rem=()=>rem1().replace(/<div class="c">كل كام دقيقة؟[\s\S]*?<\/div>/,`<div class="c">ذكّرني كل<br><input type="number" id="mins" min="1" max="240" inputmode="numeric" value="${S.every||5}" aria-label="عدد الدقائق" style="width:110px"> دقيقة<br>${btn('setMins()','تشغيل',1)}${btn('remind(0);draw()','إيقاف')}<small>${S.every?'مفعّل كل '+S.every+' دقيقة':'متوقف'} (من 1 إلى 240 دقيقة)</small></div>`);
+function setMins(){const n=Math.round(+$('#mins').value);if(!(n>=1&&n<=240)){alert('اكتب رقم من 1 إلى 240');return}remind(n);draw()}
+function share(){const t='تطبيق نُوران الإسلامي\n'+location.href;if(window.Android&&Android.share)Android.share(t);else if(navigator.share)navigator.share({text:t}).catch(()=>{});else prompt('انسخ الرابط',t)}
+function quit(){if(window.Android&&Android.exit)Android.exit();else alert('الخروج يعمل في تطبيق Android المحدّث فقط. أغلق الصفحة من المتصفح.')}
+V.set=()=>`<h2>الإعدادات</h2><div class="c">${btn('S.light^=1;save();draw()',S.light?'الوضع الليلي':'الوضع النهاري')}${btn('guide(0)','دليل الاستخدام')}</div>
+<div class="c">قيّم التطبيق<br>${[1,2,3,4,5].map(i=>`<button aria-label="${i} نجوم" style="border:0;font-size:2rem;padding:4px;color:var(--gold)" onclick="S.stars=${i};save();draw()">${i<=(S.stars||0)?'★':'☆'}</button>`).join('')}${S.stars?`<small>شكراً، تقييمك محفوظ على تليفونك. لإرساله لنا:</small><a class="b" href="https://t.me/NEXORA5Games" target="_blank" rel="noopener">راسلنا على Telegram</a>`:''}</div>
+<div class="c">${btn('share()','📤 مشاركة التطبيق')}<details><summary>🔒 الخصوصية</summary><p style="text-align:right">لا يوجد حساب ولا إعلانات. العداد والمفضلة والإعدادات محفوظة على تليفونك. الموقع يُستخدم لحساب القبلة على التليفون ولا يرسله التطبيق لأحد. المحتوى والصوت يأتيان من alquran.cloud و mp3quran.net و archive.org و jsDelivr و Google Fonts و GitHub، وتصل لهذه الخدمات بيانات الاتصال المعتادة مثل عنوان IP.</p></details></div>
+<div class="c"><a class="b" href="https://t.me/NEXORA5Games" target="_blank" rel="noopener">الدعم: @NEXORA5Games</a><br>${btn('quit()','🚪 خروج من التطبيق',1)}</div><div class="c">نُوران، الإصدار 1.9<small>NEXORA5Games</small></div>`;
+
 draw();
 sync();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
