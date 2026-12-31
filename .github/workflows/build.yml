@@ -1,140 +1,28 @@
-name: Build APK
-on: [workflow_dispatch]
-jobs:
-  apk:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: {distribution: temurin, java-version: '17'}
-      - uses: gradle/actions/setup-gradle@v4
-        with: {gradle-version: '8.7'}
-      - name: Create project
-        env:
-          SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
-        run: |
-          J=app/app/src/main/java/com/nexora/nooran
-          mkdir -p $J app/app/src/main/res/drawable
-          cp icon-192.png app/app/src/main/res/drawable/ic.png
-          cat > app/settings.gradle <<'X'
-          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
-          include ':app'
-          X
-          cat > app/app/build.gradle <<'X'
-          plugins { id 'com.android.application' version '8.5.2' }
-          android {
-            namespace 'com.nexora.nooran'
-            compileSdk 34
-            defaultConfig { applicationId 'com.nexora.nooran'; minSdk 26; targetSdk 34; versionCode 4; versionName '1.8' }
-          }
-          X
-          cat > app/app/src/main/AndroidManifest.xml <<'X'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-            <uses-permission android:name="android.permission.INTERNET"/>
-            <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-            <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-            <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
-            <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
-            <uses-permission android:name="android.permission.VIBRATE"/>
-            <uses-permission android:name="android.permission.WAKE_LOCK"/>
-            <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
-            <application android:label="نُوران" android:icon="@drawable/ic" android:theme="@android:style/Theme.Material.NoActionBar">
-              <activity android:name=".Main" android:exported="true" android:configChanges="orientation|screenSize">
-                <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
-              </activity>
-              <receiver android:name=".Remind" android:exported="false">
-                <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>
-              </receiver>
-            </application>
-          </manifest>
-          X
-          cat > $J/Main.java <<'X'
-          package com.nexora.nooran;
-          import android.app.Activity;
-          import android.content.Intent;
-          import android.os.*;
-          import android.webkit.*;
-          public class Main extends Activity {
-            static final String SITE = "__SITE__";
-            protected void onCreate(Bundle b) {
-              super.onCreate(b);
-              WebView w = new WebView(this);
-              setContentView(w);
-              w.getSettings().setJavaScriptEnabled(true);
-              w.getSettings().setDomStorageEnabled(true);
-              w.getSettings().setGeolocationEnabled(true);
-              w.addJavascriptInterface(this, "Android");
-              w.setWebChromeClient(new WebChromeClient() {
-                public void onGeolocationPermissionsShowPrompt(String o, GeolocationPermissions.Callback c) { c.invoke(o, true, false); }
-              });
-              w.setWebViewClient(new WebViewClient() {
-                public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                  if (r.getUrl().toString().toLowerCase().startsWith(SITE.toLowerCase())) return false;
-                  try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); } catch (Exception e) {}
-                  return true;
-                }
-              });
-              w.loadUrl(SITE);
-              if (Build.VERSION.SDK_INT >= 33)
-                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS", "android.permission.ACCESS_FINE_LOCATION"}, 1);
-              else requestPermissions(new String[]{"android.permission.ACCESS_FINE_LOCATION"}, 1);
-            }
-            @JavascriptInterface
-            public void voice(String u) { getSharedPreferences("s", 0).edit().putString("u", u).apply(); }
-            @JavascriptInterface
-            public void exit() { runOnUiThread(() -> finishAffinity()); }
-            @JavascriptInterface
-            public void remind(int minutes, String text) {
-              android.content.SharedPreferences p = getSharedPreferences("s", 0);
-              if (p.getInt("m", 0) == minutes && text.equals(p.getString("t", ""))) return;
-              p.edit().putInt("m", minutes).putString("t", text).apply();
-              Remind.schedule(this);
-            }
-          }
-          X
-          sed -i "s#__SITE__#$SITE#" $J/Main.java
-          cat > $J/Remind.java <<'X'
-          package com.nexora.nooran;
-          import android.app.*;
-          import android.content.*;
-          public class Remind extends BroadcastReceiver {
-            static android.media.MediaPlayer mp;
-            static void play(String u, PendingResult done) {
-              if (mp != null) { mp.release(); mp = null; }
-              if (u.startsWith("https://")) try {
-                mp = new android.media.MediaPlayer();
-                mp.setDataSource(u);
-                mp.setOnPreparedListener(android.media.MediaPlayer::start);
-                mp.prepareAsync();
-              } catch (Exception e) {}
-              new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(done::finish, 9000);
-            }
-            static void schedule(Context c) {
-              AlarmManager a = c.getSystemService(AlarmManager.class);
-              PendingIntent i = PendingIntent.getBroadcast(c, 1, new Intent(c, Remind.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-              a.cancel(i);
-              int m = c.getSharedPreferences("s", 0).getInt("m", 0);
-              if (m > 0) a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + m * 60000L, i);
-            }
-            public void onReceive(Context c, Intent in) {
-              if (!Intent.ACTION_BOOT_COMPLETED.equals(in.getAction())) {
-                NotificationManager n = c.getSystemService(NotificationManager.class);
-                NotificationChannel ch = new NotificationChannel("h", "التذكير بصوت الشيخ", NotificationManager.IMPORTANCE_HIGH);
-                ch.setSound(null, null);
-                ch.enableVibration(true);
-                ch.setVibrationPattern(new long[]{0, 300, 200, 300});
-                n.createNotificationChannel(ch);
-                PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, Main.class), PendingIntent.FLAG_IMMUTABLE);
-                n.notify(1, new Notification.Builder(c, "h").setSmallIcon(android.R.drawable.ic_popup_reminder)
-                  .setContentTitle("نُوران").setContentText(c.getSharedPreferences("s", 0).getString("t", ""))
-                  .setCategory(Notification.CATEGORY_REMINDER).setVisibility(Notification.VISIBILITY_PUBLIC).setContentIntent(open).setAutoCancel(true).build());
-                play(c.getSharedPreferences("s", 0).getString("u", ""), goAsync());
-              }
-              schedule(c);
-            }
-          }
-          X
-      - run: gradle -p app assembleDebug
-      - uses: actions/upload-artifact@v4
-        with: {name: nooran-apk, path: app/app/build/outputs/apk/debug/app-debug.apk}
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة إدارة نُوران</title>
+<style>body{margin:0 auto;max-width:480px;padding:16px;background:#04201a;color:#f5efdc;font-family:Tahoma,sans-serif}h1,h3{color:#e3bc5a}input,textarea,button{width:100%;box-sizing:border-box;font:1rem Tahoma;padding:11px;margin:5px 0;border-radius:12px;border:1px solid #e3bc5a;background:#0c3a2e;color:#f5efdc}button{background:#e3bc5a;color:#04201a;font-weight:700}input[type=checkbox]{width:auto}label{display:block}[hidden]{display:none}</style></head><body>
+<h1>لوحة الإدارة</h1>
+<div id="login"><input id="tok" type="password" placeholder="مفتاح GitHub (Token)"><button onclick="load()">دخول</button></div>
+<div id="panel" hidden>
+<h3>رسالة باسم الإدارة</h3><input id="title" placeholder="العنوان"><textarea id="text" rows="3" placeholder="اكتب الرسالة"></textarea><label>توصل إمتى (سيبها فاضية = الآن)<input id="at" type="datetime-local"></label><button onclick="send()">إرسال الرسالة</button>
+<h3>شكل التطبيق</h3><label><input id="custom" type="checkbox"> استخدم ألواني</label><label>لون الأزرار<input id="gold" type="color" value="#e3bc5a"></label><label>لون الخلفية<input id="bg" type="color" value="#04201a"></label>
+<h3>إخفاء أقسام</h3><div id="secs"></div>
+<h3>حظر مستخدمين</h3><textarea id="ban" rows="3" placeholder="رقم مستخدم في كل سطر"></textarea>
+<button onclick="save()">حفظ الإعدادات</button></div>
+<p id="st" role="status"></p>
+<script>
+const $=i=>document.getElementById(i),S=[['q','القرآن'],['azk','الأذكار'],['seb','السبحة'],['rem','التذكير'],['st','القصص'],['qb','القبلة'],['learn','التعلم']];
+const API=`https://api.github.com/repos/${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]}/contents/config.json`;
+let c={},sha;
+$('secs').innerHTML=S.map(s=>`<label><input type="checkbox" value="${s[0]}"> ${s[1]}</label>`).join('');
+const head=()=>({Authorization:'Bearer '+$('tok').value.trim(),Accept:'application/vnd.github+json'});
+const say=t=>$('st').textContent=t;
+async function load(){say('جارٍ الدخول…');try{const me=await fetch(API.replace('/contents/config.json',''),{headers:head()});const repo=await me.json();if(!me.ok||!repo.permissions?.push)throw 0;
+const r=await fetch(API,{headers:head(),cache:'no-store'});if(r.ok){const j=await r.json();sha=j.sha;c=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,'')),x=>x.charCodeAt(0))))}else if(r.status!=404)throw 0;
+$('custom').checked=!!c.gold;if(c.gold){$('gold').value=c.gold;$('bg').value=c.bg}$('ban').value=(c.banned||[]).join('\n');document.querySelectorAll('#secs input').forEach(x=>x.checked=(c.hidden||[]).includes(x.value));
+$('login').hidden=true;$('panel').hidden=false;say('')}catch(e){say('فشل الدخول. تأكد من المفتاح وصلاحياته.')}}
+async function put(){c.v=Date.now();say('جارٍ الحفظ…');const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(c))));
+const r=await fetch(API,{method:'PUT',headers:head(),body:JSON.stringify({message:'admin update',content:b,sha})}).catch(()=>null);
+if(r&&r.ok){sha=(await r.json()).content.sha;say('تم ✓ يظهر للناس خلال دقائق')}else say('لم يتم الحفظ. حدّث الصفحة وحاول مرة أخرى.')}
+function send(){const t=$('text').value.trim();if(!t){say('اكتب الرسالة أولاً');return}c.msg={id:Date.now(),title:$('title').value.trim(),text:t,at:$('at').value?new Date($('at').value).getTime():Date.now()};put()}
+function save(){const on=$('custom').checked;c.gold=on?$('gold').value:'';c.bg=on?$('bg').value:'';c.hidden=[...document.querySelectorAll('#secs input:checked')].map(x=>x.value);c.banned=$('ban').value.split('\n').map(x=>x.trim()).filter(Boolean);put()}
+</script></body></html>
