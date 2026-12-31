@@ -255,10 +255,14 @@ async function check(){try{cfg=await(await fetch('config.json?t='+Date.now())).j
 if((cfg.banned||[]).includes(S.uid)){au.pause();document.body.innerHTML='<div class="cover">تم إيقاف هذا الحساب من الإدارة<br>'+S.uid+'</div>';return}
 paint();const m=cfg.msg;if(m&&m.id!=S.msg&&Date.now()>=m.at){S.msg=m.id;note(m.title,m.text)}else if(S.cv&&S.cv!=cfg.v&&!$('#note'))note('تحديث','الإدارة حدّثت التطبيق');S.cv=cfg.v;save()}
 const set1=V.set;V.set=()=>set1()+`<div class="c">رقم المستخدم: <b>${S.uid}</b></div>`;
-setInterval(check,60000);
+
 
 draw();
 sync();
-check();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script></body></html>
+</script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="fb-config.js"></script>
+<script src="fb.js"></script>
+</body></html>
