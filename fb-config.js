@@ -1,0 +1,1 @@
+firebase.cfg={apiKey:"AIzaSyCktjWp1yZZZl6V00qTAwJ4kKKtJCf94F0",authDomain:"noran-f0fc0.firebaseapp.com",projectId:"noran-f0fc0",storageBucket:"noran-f0fc0.firebasestorage.app",messagingSenderId:"843050192428",appId:"1:843050192428:web:c8d8d5600dee9a204a8b89"};
