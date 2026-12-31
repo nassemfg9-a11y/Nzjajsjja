@@ -1,0 +1,28 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة إدارة نُوران</title>
+<style>body{margin:0 auto;max-width:480px;padding:16px;background:#04201a;color:#f5efdc;font-family:Tahoma,sans-serif}h1,h3{color:#e3bc5a}input,textarea,button{width:100%;box-sizing:border-box;font:1rem Tahoma;padding:11px;margin:5px 0;border-radius:12px;border:1px solid #e3bc5a;background:#0c3a2e;color:#f5efdc}button{background:#e3bc5a;color:#04201a;font-weight:700}input[type=checkbox]{width:auto}label{display:block}[hidden]{display:none}</style></head><body>
+<h1>لوحة الإدارة</h1>
+<div id="login"><input id="tok" type="password" placeholder="مفتاح GitHub (Token)"><button onclick="load()">دخول</button></div>
+<div id="panel" hidden>
+<h3>رسالة باسم الإدارة</h3><input id="title" placeholder="العنوان"><textarea id="text" rows="3" placeholder="اكتب الرسالة"></textarea><label>توصل إمتى (سيبها فاضية = الآن)<input id="at" type="datetime-local"></label><button onclick="send()">إرسال الرسالة</button>
+<h3>شكل التطبيق</h3><label><input id="custom" type="checkbox"> استخدم ألواني</label><label>لون الأزرار<input id="gold" type="color" value="#e3bc5a"></label><label>لون الخلفية<input id="bg" type="color" value="#04201a"></label>
+<h3>إخفاء أقسام</h3><div id="secs"></div>
+<h3>حظر مستخدمين</h3><textarea id="ban" rows="3" placeholder="رقم مستخدم في كل سطر"></textarea>
+<button onclick="save()">حفظ الإعدادات</button></div>
+<p id="st" role="status"></p>
+<script>
+const $=i=>document.getElementById(i),S=[['q','القرآن'],['azk','الأذكار'],['seb','السبحة'],['rem','التذكير'],['st','القصص'],['qb','القبلة'],['learn','التعلم']];
+const API=`https://api.github.com/repos/${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]}/contents/config.json`;
+let c={},sha;
+$('secs').innerHTML=S.map(s=>`<label><input type="checkbox" value="${s[0]}"> ${s[1]}</label>`).join('');
+const head=()=>({Authorization:'Bearer '+$('tok').value.trim(),Accept:'application/vnd.github+json'});
+const say=t=>$('st').textContent=t;
+async function load(){say('جارٍ الدخول…');try{const me=await fetch(API.replace('/contents/config.json',''),{headers:head()});const repo=await me.json();if(!me.ok||!repo.permissions?.push)throw 0;
+const r=await fetch(API,{headers:head(),cache:'no-store'});if(r.ok){const j=await r.json();sha=j.sha;c=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,'')),x=>x.charCodeAt(0))))}else if(r.status!=404)throw 0;
+$('custom').checked=!!c.gold;if(c.gold){$('gold').value=c.gold;$('bg').value=c.bg}$('ban').value=(c.banned||[]).join('\n');document.querySelectorAll('#secs input').forEach(x=>x.checked=(c.hidden||[]).includes(x.value));
+$('login').hidden=true;$('panel').hidden=false;say('')}catch(e){say('فشل الدخول. تأكد من المفتاح وصلاحياته.')}}
+async function put(){c.v=Date.now();say('جارٍ الحفظ…');const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(c))));
+const r=await fetch(API,{method:'PUT',headers:head(),body:JSON.stringify({message:'admin update',content:b,sha})}).catch(()=>null);
+if(r&&r.ok){sha=(await r.json()).content.sha;say('تم ✓ يظهر للناس خلال دقائق')}else say('لم يتم الحفظ. حدّث الصفحة وحاول مرة أخرى.')}
+function send(){const t=$('text').value.trim();if(!t){say('اكتب الرسالة أولاً');return}c.msg={id:Date.now(),title:$('title').value.trim(),text:t,at:$('at').value?new Date($('at').value).getTime():Date.now()};put()}
+function save(){const on=$('custom').checked;c.gold=on?$('gold').value:'';c.bg=on?$('bg').value:'';c.hidden=[...document.querySelectorAll('#secs input:checked')].map(x=>x.value);c.banned=$('ban').value.split('\n').map(x=>x.trim()).filter(Boolean);put()}
+</script></body></html>
