@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نُوران</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#062b22">
+<meta name="claude:search" content="نوران تطبيق إسلامي عربي: سبحة إلكترونية، أذكار الصباح والمساء بعدّاد، وتذكير بالصلاة على النبي. تصميم أخضر زمردي وذهبي مع وضع ليلي ونهاري.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Amiri&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#062b22;--card:#0d3d31;--tx:#f5efdc;--gold:#e3bc5a;--mut:#a9c3b7}
+:root.light{--bg:#f3f7f4;--card:#fff;--tx:#0d3b2f;--gold:#8a6410;--mut:#4d6b60}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,Tahoma,sans-serif}
+main{max-width:480px;margin:auto;padding:16px 16px 96px}
+h1,h2{color:var(--gold);margin:8px 0;text-align:center}
+.c{background:var(--card);border:1px solid #e3bc5a44;border-radius:20px;padding:16px;margin:12px 0;text-align:center}
+.z{font-family:Amiri,serif;font-size:1.45rem;line-height:2}
+small{color:var(--mut);display:block}
+button,select,a.b{font:600 1rem Cairo,Tahoma,sans-serif;border:1px solid var(--gold);background:none;color:var(--tx);border-radius:14px;padding:9px 16px;margin:4px;cursor:pointer;text-decoration:none;display:inline-block}
+button.on{background:var(--gold);color:var(--bg)}
+#bead{width:210px;height:210px;border-radius:50%;border:12px dotted var(--gold);font:800 3.5rem Cairo,sans-serif;display:block;margin:12px auto}
+#bead:active{transform:scale(.96)}
+progress{width:100%;accent-color:var(--gold)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);display:flex;justify-content:center;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{border:0;flex:1;max-width:110px;margin:0;padding:8px 2px}
+#toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:16px;right:16px;background:var(--gold);color:var(--bg);border-radius:14px;padding:14px;text-align:center;font-weight:800}
+.sr{display:flex;justify-content:space-between;width:100%;margin:6px 0;background:var(--card)}
+.sr[hidden]{display:none}
+input{width:100%;font:1rem Cairo,sans-serif;padding:10px;border-radius:14px;border:1px solid var(--gold);background:var(--card);color:var(--tx)}
+body{background-image:radial-gradient(circle at 50% 0,#e3bc5a33,transparent 60%);background-attachment:fixed}
+main{padding-bottom:150px}
+nav button{font-size:.75rem}
+#full{position:fixed;left:8px;right:8px;width:calc(100% - 16px);bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+:root{--bg:#04201a;--card:#0c3a2e}:root.light{--bg:#f4f8f5;--card:#fff}
+.c{border-radius:24px;box-shadow:0 8px 24px #0004;background:linear-gradient(160deg,var(--card),var(--bg))}
+h1{font-size:2.4rem}button,select{transition:transform .1s}button:active{transform:scale(.95)}
+button.on{background:linear-gradient(135deg,#f3d98a,#c99a35);color:#04201a}
+nav{border-radius:22px 22px 0 0;box-shadow:0 -6px 20px #0005}nav button{border-radius:12px}
+.page{width:100%;background:#fffdf5;border:3px solid var(--gold);border-radius:12px;min-height:300px}
+input[type=file]{max-width:100%}
+#full{border-radius:30px;box-shadow:0 4px 18px #0008}#full[hidden]{display:none}
+</style></head><body>
+<main id="app"></main><div id="toast" hidden role="status"></div><audio id="full" controls hidden></audio><nav id="nav"></nav>
+<script>
+const $=s=>document.querySelector(s);
+let S={c:{},goal:100,cur:0,vib:1,snd:0,light:0,every:0,next:0,done:{},fav:{},day:''};
+try{Object.assign(S,JSON.parse(localStorage.nooran||'{}'))}catch(e){}
+const save=()=>{try{localStorage.nooran=JSON.stringify(S)}catch(e){}};
+const today=()=>new Date().toLocaleDateString('en-CA');
+function roll(){if(S.day!==today()){S.day=today();S.c={};S.done={};save()}}
+const T=['سبحان الله','الحمد لله','الله أكبر','أستغفر الله','اللهم صل وسلم على نبينا محمد'];
+const M=[['كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن: سبحان الله وبحمده، سبحان الله العظيم','صحيح البخاري'],['من صلى عليّ واحدة صلى الله عليه عشراً','صحيح مسلم'],['أحب الكلام إلى الله أربع: سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر','صحيح مسلم']];
+// [نص, عدد, مصدر]
+const B='صحيح البخاري',Ms='صحيح مسلم',D='أبو داود والترمذي';
+const tl='لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ';
+const day=(w,x)=>[[w+'، وَالْحَمْدُ لِلَّهِ، '+tl,1,Ms],
+[x,1,'الترمذي'],
+['اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي، فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',1,'سيد الاستغفار، '+B],
+['بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',3,D],
+['رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا',3,D],
+['سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',100,Ms]];
+const C={
+'الصباح':day('أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ','اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ'),
+'المساء':day('أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ','اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ').concat([['أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',3,'مسلم والترمذي']]),
+'النوم':[['بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',1,B],['اقرأ آية الكرسي من المصحف',1,B],['سُبْحَانَ اللَّهِ',33,'البخاري ومسلم'],['الْحَمْدُ لِلَّهِ',33,'البخاري ومسلم'],['اللَّهُ أَكْبَرُ',34,'البخاري ومسلم']],
+'الاستيقاظ':[['الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ',1,B]],
+'بعد الصلاة':[['أَسْتَغْفِرُ اللَّهَ',3,Ms],['اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ',1,Ms],['سُبْحَانَ اللَّهِ',33,Ms],['الْحَمْدُ لِلَّهِ',33,Ms],['اللَّهُ أَكْبَرُ',33,Ms],[tl,1,Ms]],
+'المنزل':[['عند الدخول: بِسْمِ اللَّهِ',1,Ms],['عند الخروج: بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',1,D]],
+'السفر':[['اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى',1,Ms],['عند الرجوع: آيِبُونَ تَائِبُونَ عَابِدُونَ لِرَبِّنَا حَامِدُونَ',1,Ms]],
+'الطعام':[['قبل الأكل: بِسْمِ اللَّهِ',1,'البخاري ومسلم'],['لمن نسي: بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ',1,D],['الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ',1,D]],
+'الاستغفار':[['أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ',100,Ms],['سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ',1,Ms]],
+'أدعية':[['اللَّهُمَّ آتِنَا فِي الدُّنْيَا حَسَنَةً، وَفِي الْآخِرَةِ حَسَنَةً، وَقِنَا عَذَابَ النَّارِ',1,B],['اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى',1,Ms],['يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ',1,'الترمذي']]};
+let tab='home',cat=new Date().getHours()>=15?'المساء':'الصباح';
+const btn=(f,t,on)=>`<button class="${on?'on':''}" onclick="${f}">${t}</button>`;
+const V={
+home(){const d=new Date(),m=M[d.getDate()%M.length];return `<h1>☪ نُوران</h1><small style="text-align:center">اجعل يومك عامراً بذكر الله</small>
+<div class="c"><h2>${d.getHours()<12?'صباح الخير':'مساء الخير'}</h2><p class="z">${m[0]}</p><small>${m[1]}</small></div>
+<div class="c">تسبيح اليوم: ${total()} من ${S.goal}<progress max="${S.goal}" value="${total()}"></progress>${btn("go('seb')",'ابدأ الذكر',1)}</div>
+<div class="c"><h2>الصلاة على النبي ﷺ</h2><p class="z">اللهم صل على محمد وعلى آل محمد</p><select aria-label="مدة التذكير" onchange="remind(+this.value)">${[0,5,10,15,30,60,120,180].map(n=>`<option value="${n}" ${n==S.every?'selected':''}>${n?'كل '+n+' دقيقة':'التذكير متوقف'}</option>`).join('')}</select></div>`},
+seb(){const n=S.c[S.cur]||0;return `<h2>السبحة الإلكترونية</h2>${T.map((t,i)=>btn(`S.cur=${i};save();draw()`,t,i==S.cur)).join('')}
+<button id="bead" onclick="tap()" aria-label="سبّح">${n}</button>
+<div class="c">الإجمالي ${total()} من ${S.goal}<progress max="${S.goal}" value="${total()}"></progress>${[33,100,500,1000].map(g=>btn(`S.goal=${g};save();draw()`,g,g==S.goal)).join('')}</div>
+${btn("S.vib^=1;save();draw()",'اهتزاز',S.vib)}${btn("S.snd^=1;save();draw()",'صوت',S.snd)}${btn("S.c[S.cur]=0;save();draw()",'تصفير')}`},
+azk(){const names=Object.keys(C).concat('المفضلة');
+const list=cat=='المفضلة'?Object.keys(C).flatMap(c=>C[c].map((a,i)=>[c,i])).filter(([c,i])=>S.fav[c+i]):C[cat].map((a,i)=>[cat,i]);
+return `<h2>الأذكار</h2><div style="text-align:center">${names.map(n=>btn(`cat='${n}';draw();scrollTo(0,0)`,n,n==cat)).join('')}</div>`+(list.map(([c,i])=>{const a=C[c][i],key=c+i,n=S.done[key]||0;return `<div class="c"><p class="z">${a[0]}</p><small>${a[2]}</small>${btn(`count('${key}',${a[1]})`,n>=a[1]?'تم ✓':n+' / '+a[1],1)}${btn(`S.fav['${key}']^=1;save();draw()`,S.fav[key]?'♥ في المفضلة':'♡ مفضلة')}</div>`}).join('')||'<div class="c">اضغط ♡ على أي ذكر ليظهر هنا</div>')},
+set(){return `<h2>الإعدادات</h2><div class="c">${btn('S.light^=1;save();draw()',S.light?'الوضع الليلي':'الوضع النهاري')}</div><div class="c"><h2>الدعم والتواصل معنا</h2><a class="b" href="https://t.me/NEXORA5Games" target="_blank" rel="noopener">Telegram: @NEXORA5Games</a></div><div class="c">نُوران، الإصدار 1.5<small>NEXORA5Games</small></div>`}};
+
+const API='https://api.alquran.cloud/v1/';
+let list,sur,au=new Audio(),at=-1,rep=0;
+let R=[['alafasy','العفاسي'],['husary','الحصري'],['minshawi','المنشاوي'],['abdulbasitmurattal','عبدالباسط'],['mahermuaiqly','المعيقلي'],['abdurrahmaansudais','السديس'],['saoodshuraym','الشريم']];
+async function get(u){const r=await fetch(API+u);if(!r.ok)throw 0;return(await r.json()).data}
+const fail=()=>{const e=$('#qs');if(e)e.textContent='تعذّر التحميل. تأكد من الإنترنت وحاول مرة أخرى.'};
+async function open_(n){au.pause();at=-1;S.last=n;save();sur=null;list_=0;$('#app').innerHTML='<div class="c" id="qs">جارٍ التحميل…</div>';try{sur=await get(`surah/${n}/editions/quran-uthmani,ar.muyassar,ar.${S.rec||'alafasy'}`);draw();scrollTo(0,0)}catch(e){fail()}}
+function play(i){$('#full').pause();if(!sur||!sur[2].ayahs[i])return;at=i;au.src=sur[2].ayahs[i].audio;au.playbackRate=S.rate||1;au.play().catch(()=>{});S.pos=i;save();document.querySelectorAll('.ay').forEach((e,j)=>e.style.borderColor=j==i?'var(--gold)':'')}
+au.onended=()=>play(rep?at:at+1);
+let list_;
+V.q=()=>{if(sur)return `<h2>${sur[0].name}</h2><div style="text-align:center">${btn('au.pause();sur=null;draw()','كل السور')}${btn('au.paused?play(Math.max(at,0)):au.pause()','تشغيل / إيقاف')}${btn('rep^=1;draw()','تكرار الآية',rep)}
+<select aria-label="القارئ" onchange="S.rec=this.value;save();open_(S.last)">${R.map(r=>`<option value="${r[0]}" ${r[0]==S.rec?'selected':''}>${r[1]}</option>`).join('')}</select>
+<select aria-label="السرعة" onchange="S.rate=+this.value;au.playbackRate=S.rate;save()">${[.75,1,1.25,1.5].map(x=>`<option value="${x}" ${x==(S.rate||1)?'selected':''}>${x}x</option>`).join('')}</select></div>`+picker(sur[0].number)+sur[0].ayahs.map((a,i)=>`<div class="c ay"><p class="z">${a.text} ﴿${a.numberInSurah}﴾</p>${btn(`play(${i})`,'استماع')}<details><summary>التفسير الميسر</summary><p>${sur[1].ayahs[i].text}</p></details></div>`).join('');
+if(!list){get('surah').then(d=>{list=d;if(tab=='q')draw()}).catch(fail);return '<h2>القرآن الكريم</h2><div class="c" id="qs">جارٍ التحميل…</div>'}
+return '<h2>القرآن الكريم</h2>'+(S.last?`<div style="text-align:center">${btn('open_(S.last)','تابع: '+list[S.last-1].name,1)}</div>`:'')+`<input id="f" placeholder="ابحث عن سورة" aria-label="ابحث عن سورة" oninput="for(const e of document.querySelectorAll('.sr'))e.hidden=!e.dataset.n.includes(this.value)">`+list.map(x=>{const n=x.name.normalize('NFD').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').normalize('NFC').replace(/ٱ/g,'ا');return `<button class="sr" data-n="${n}" onclick="open_(${x.number})"><span>${x.number}. ${x.name}</span><span>${x.numberOfAyahs} آية</span></button>`}).join('')};
+
+let qb=null,hd=null,msg='',rec,fq='';
+const rad=Math.PI/180;
+function qibla(){msg='جارٍ تحديد موقعك…';draw();
+const on=e=>{const h=e.webkitCompassHeading??(e.absolute&&e.alpha!=null?360-e.alpha:null);if(h!=null){hd=h;turn()}};
+const D=window.DeviceOrientationEvent;if(D&&D.requestPermission)D.requestPermission().catch(()=>{});
+addEventListener('deviceorientationabsolute',on);addEventListener('deviceorientation',on);
+navigator.geolocation.getCurrentPosition(p=>{const a=p.coords.latitude*rad,b=21.4225*rad,d=(39.8262-p.coords.longitude)*rad;
+qb=(Math.atan2(Math.sin(d),Math.cos(a)*Math.tan(b)-Math.sin(a)*Math.cos(d))/rad+360)%360;msg='';if(tab=='qb')draw()},()=>{msg='تعذّر تحديد الموقع. فعّل الموقع واسمح للتطبيق به.';if(tab=='qb')draw()},{enableHighAccuracy:true})}
+function turn(){const a=$('#arr');if(a&&qb!=null){const d=(qb-hd+360)%360;a.style.transform=`rotate(${d}deg)`;$('#st').textContent=d<6||d>354?'أنت متجه للقبلة ✓':'لف التليفون حتى يشير السهم لأعلى'}}
+V.qb=()=>`<h2>اتجاه القبلة</h2><div class="c">${btn('qibla()','حدد موقعي',1)}<p>${msg}</p>${qb==null?'':`<div id="arr" style="font-size:9rem;line-height:1.2;color:var(--gold)">⬆</div><h2>🕋 ${Math.round(qb)}° من الشمال</h2><p id="st">${hd==null?'البوصلة غير متاحة: استخدم بوصلة واتجه للزاوية المكتوبة':''}</p>`}<small>ضع التليفون مسطحاً بعيداً عن المعادن، وحرّكه على شكل 8 لمعايرة البوصلة. تأكد من قبلة أقرب مسجد.</small></div>`;
+const fig=d=>`<svg viewBox="0 0 100 100" width="110" height="110" fill="none" stroke="var(--gold)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 94H92"/>${d}</svg>`;
+const stand=fig('<circle cx="50" cy="14" r="8"/><path d="M50 24V60L43 92M50 60L57 92M50 30L38 45L54 42"/>'),
+ruku=fig('<circle cx="21" cy="40" r="8"/><path d="M31 44L68 46L66 92M36 45L60 68"/>'),
+suj=fig('<circle cx="19" cy="84" r="8"/><path d="M28 76L55 58L68 90H86M33 74L34 90H24"/>'),
+sit=fig('<circle cx="46" cy="28" r="8"/><path d="M48 38L56 72L30 86H70M49 48L38 70"/>');
+const W=[['🤲','انوِ الوضوء بقلبك وقل: بسم الله'],['👐','اغسل الكفين 3 مرات'],['👄','تمضمض واستنشق واستنثر 3 مرات'],['🙂','اغسل الوجه 3 مرات'],['💪','اغسل اليدين إلى المرفقين 3 مرات، اليمنى أولاً'],['💆','امسح الرأس مرة واحدة'],['👂','امسح الأذنين ظاهرهما وباطنهما'],['🦶','اغسل الرجلين إلى الكعبين 3 مرات، اليمنى أولاً'],['☝️','قل: أشهد أن لا إله إلا الله وحده لا شريك له وأشهد أن محمداً عبده ورسوله']];
+const P=[[stand,'استقبل القبلة وانوِ، وارفع يديك قائلاً: الله أكبر'],[stand,'ضع اليمنى على اليسرى، واقرأ الفاتحة ثم ما تيسر من القرآن'],[ruku,'كبّر واركع وقل: سبحان ربي العظيم (3 مرات)'],[stand,'ارفع قائلاً: سمع الله لمن حمده، ربنا ولك الحمد'],[suj,'كبّر واسجد وقل: سبحان ربي الأعلى (3 مرات)'],[sit,'اجلس وقل: رب اغفر لي'],[suj,'اسجد السجدة الثانية، ثم قم للركعة التالية'],[sit,'بعد الركعتين وفي آخر الصلاة: اقرأ التشهد، وفي الأخير الصلاة الإبراهيمية'],[sit,'سلّم يميناً ثم يساراً: السلام عليكم ورحمة الله']];
+V.learn=()=>`<h2>تعليم الوضوء</h2>${W.map((w,i)=>`<div class="c"><div style="font-size:3rem">${w[0]}</div>${i+1}. ${w[1]}</div>`).join('')}<h2>كيفية الصلاة</h2>${P.map((x,i)=>`<div class="c">${x[0]}<p>${i+1}. ${x[1]}</p></div>`).join('')}<div class="c">عدد الركعات: الفجر 2، الظهر 4، العصر 4، المغرب 3، العشاء 4<small>بعض الهيئات تختلف بين المذاهب، فاسأل أهل العلم.</small></div>`;
+function loadRec(){if(rec)return;rec=[];fetch('https://mp3quran.net/api/v3/reciters?language=ar').then(r=>r.json()).then(j=>{rec=j.reciters.sort((a,b)=>a.name.localeCompare(b.name,'ar'));if(tab=='q')draw()}).catch(()=>{rec=null})}
+function full(v){if(!v)return;au.pause();const f=$('#full');f.hidden=false;f.src=v;f.play().catch(()=>{})}
+function picker(n){loadRec();const fav=['إسلام صبحي','عبدالرحمن مسعد','المنشاوي','ياسر الدوسري'];
+const o=(rec||[]).flatMap(r=>r.moshaf.filter(m=>m.surah_list.split(',').includes(String(n))).map(m=>[r.name,m.name,m.server+String(n).padStart(3,'0')+'.mp3'])).sort((a,b)=>fav.some(f=>b[0].includes(f))-fav.some(f=>a[0].includes(f)));
+return `<div class="c">السورة كاملة بصوت:<br><select aria-label="كل القراء" style="max-width:100%" onchange="full(this.value)"><option value="">${o.length?'اختر الشيخ ('+o.length+' تسجيل)':'جارٍ تحميل المشايخ…'}</option>${o.map(x=>`<option value="${x[2]}">${x[0]} - ${x[1]}</option>`).join('')}</select></div>`}
+
+// الاسم|رقم السورة|البداية|الدعوة والأحداث|العبرة
+const Q=`آدم|2|خلقه الله من طين، وعلّمه الأسماء، وأمر الملائكة بالسجود له فسجدوا إلا إبليس.|وسوس له الشيطان فأكل هو وزوجه من الشجرة، ثم تابا فتاب الله عليهما وأهبطهما إلى الأرض.|باب التوبة مفتوح، والشيطان عدو.
+إدريس|19|ذكره القرآن بأنه كان صديقاً نبياً.|وصفه الله بالصبر، ورفعه مكاناً علياً.|الصدق والصبر يرفعان صاحبهما.
+نوح|71|أرسله الله إلى قوم عبدوا الأصنام، فدعاهم ليلاً ونهاراً ألف سنة إلا خمسين عاماً.|صنع السفينة بأمر الله، فنجا المؤمنون وغرق الكافرون بالطوفان ومنهم ابنه.|الثبات على الدعوة، والنجاة بالإيمان لا بالنسب.
+هود|11|أُرسل إلى عاد، وكانوا أصحاب قوة وبنيان عظيم.|استكبروا فأهلكهم الله بريح شديدة، ونجّى هوداً ومن آمن.|القوة لا تغني عن طاعة الله.
+صالح|11|أُرسل إلى ثمود، وطلبوا آية فكانت الناقة.|عقروا الناقة فأخذتهم الصيحة، ونجا المؤمنون.|احترام آيات الله وعدم التمادي.
+إبراهيم|21|حاجّ قومه في عبادة الأصنام وكسرها.|ألقوه في النار فكانت برداً وسلاماً، ثم هاجر، ورفع مع إسماعيل قواعد البيت.|التوكل على الله والتسليم لأمره.
+لوط|11|آمن بإبراهيم، وأُرسل إلى قوم يعملون الفواحش.|كذبوه فأهلكهم الله، ونجّاه وأهله إلا امرأته.|الثبات على الحق ولو قلّ أهله.
+إسماعيل|37|ابن إبراهيم، نشأ بمكة، ومنها قصة زمزم مع أمه هاجر.|رضي بأمر الله في رؤيا الذبح ففداه الله بذبح عظيم.|بر الوالدين وطاعة الله.
+إسحاق|37|بُشّر به إبراهيم وزوجه على الكبر.|جعله الله نبياً من الصالحين وبارك عليه.|لا يأس من رحمة الله.
+يعقوب|12|هو إسرائيل، ابن إسحاق وأبو الأسباط.|صبر على فقد يوسف حتى ردّه الله إليه.|الصبر الجميل.
+يوسف|12|رأى في منامه أحد عشر كوكباً، فحسده إخوته وألقوه في الجب.|بيع بمصر، وابتُلي بالسجن، ثم صار على خزائن الأرض وعفا عن إخوته.|العفة والصبر والعفو عند المقدرة.
+أيوب|38|كان عبداً صالحاً ابتلاه الله في جسده وأهله.|دعا ربه فكشف ضره ووهب له أهله ومثلهم معهم.|الصبر والأدب في الدعاء.
+شعيب|11|أُرسل إلى مدين، ونهاهم عن نقص الكيل والميزان.|كذبوه فأهلكهم الله ونجّى المؤمنين.|الأمانة في البيع والشراء من الدين.
+موسى|28|ألقته أمه في اليم فتربى في قصر فرعون، ثم خرج إلى مدين.|كلّمه الله وأرسله إلى فرعون، فانفلق له البحر ونجا بنو إسرائيل وغرق فرعون.|إن مع الله لا خوف.
+هارون|20|أخو موسى، جعله الله وزيراً له.|نهى قومه عن عبادة العجل في غيبة موسى.|التعاون على الدعوة والرفق.
+ذو الكفل|38|ذكره القرآن مع الأخيار.|وصفه الله بالصبر والصلاح.|الصبر طريق رحمة الله.
+داود|38|قتل جالوت، وآتاه الله الملك والحكمة والزبور.|ألان له الحديد، وسبّحت معه الجبال والطير.|العمل باليد والعدل في الحكم.
+سليمان|27|ورث داود، وعُلّم منطق الطير، وسُخرت له الريح والجن.|جاءه الهدهد بخبر ملكة سبأ فأسلمت.|شكر النعمة.
+إلياس|37|دعا قومه إلى ترك عبادة بعل.|كذبوه، وأبقى الله له ذكراً حسناً.|إنكار الشرك بالحكمة.
+اليسع|38|ذكره القرآن ضمن الأنبياء.|أثنى الله عليه وعدّه من الأخيار.|الخيرية بالاستقامة.
+يونس|37|أُرسل إلى قومه فخرج مغاضباً وركب السفينة.|التقمه الحوت فسبّح في الظلمات فنجاه الله، وآمن قومه.|دعاء الكرب وعدم العجلة.
+زكريا|19|كفل مريم، ودعا ربه أن يرزقه ولداً على كبره.|بشّره الله بيحيى.|لا تيأس من الدعاء.
+يحيى|19|أوتي الحكم صبياً.|كان تقياً باراً بوالديه.|بر الوالدين والجد في الدين.
+عيسى|19|وُلد من مريم بلا أب، وتكلم في المهد.|أيده الله بالمعجزات بإذنه، ولم يُقتل ولم يُصلب بل رفعه الله إليه.|هو عبد الله ورسوله.
+محمد ﷺ|47|وُلد بمكة عام الفيل يتيماً، ولُقّب بالأمين، ونزل عليه الوحي وعمره أربعون سنة.|دعا بمكة ثم هاجر إلى المدينة، وفتح مكة وعفا، وتوفي وعمره ثلاث وستون.|هو خاتم الأنبياء وقدوتنا.`.split('\n').map(x=>x.split('|'));
+let pr=null;
+function prophet(i){pr=i;draw();scrollTo(0,0)}
+function sura(n){sur=null;tab='q';draw();open_(n)}
+V.st=()=>{if(eps===undefined)loadEps();
+if(pr==null)return `<h2>قصص الأنبياء</h2>`+Q.map((q,i)=>`<button class="sr" onclick="prophet(${i})"><span>${i+1}. ${q[0]}</span><span>‹</span></button>`).join('')+`<h2>كل الحلقات الصوتية</h2>`+epList(eps);
+const q=Q[pr];let n=norm(q[0].replace(' ﷺ',''));if(n=='يحيي')n='يحي';
+return `<h2>قصة ${q[0]}</h2>${btn('pr=null;draw()','كل الأنبياء')}<div class="c"><h2>استمع بصوت الشيخ نبيل العوضي</h2>${epList(eps&&eps.filter(e=>norm(e).includes(n)))}</div>${['البداية','الأحداث','العبرة'].map((t,i)=>`<div class="c"><h2>الفصل ${i+1}: ${t}</h2><p class="z">${q[i+2]}</p></div>`).join('')}
+<div class="c">${btn(`sura(${q[1]})`,'اقرأ سورة متعلقة بالقصة')}</div>`};
+const AR='prophets_stories_Nabel-ElAwadde';
+let eps;
+const norm=t=>t.replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/وو/g,'و');
+function loadEps(){eps=null;fetch('https://archive.org/metadata/'+AR).then(r=>r.json()).then(j=>{eps=j.files.map(f=>f.name).filter(x=>x.endsWith('.mp3'));if(tab=='st')draw()}).catch(()=>{eps=false;if(tab=='st')draw()})}
+function ep(i){full('https://archive.org/download/'+AR+'/'+encodeURIComponent(eps[i]))}
+function epList(l){if(eps===false)return `<p>تعذّر تحميل الصوتيات. تأكد من الإنترنت.</p>${btn('loadEps();draw()','حاول مرة أخرى')}`;if(!eps)return '<p>جارٍ تحميل الصوتيات…</p>';return l.map(e=>btn(`ep(${eps.indexOf(e)})`,'▶ '+e.replace('.mp3',''))).join('')||'<p>لا توجد حلقة باسم هذا النبي في السلسلة.</p>'}
+const home0=V.home;V.home=()=>home0()+`<div class="c">${btn("pr=null;go('st')",'📖 قصص الأنبياء',1)}</div>`;
+const total=()=>Object.values(S.c).reduce((a,b)=>a+b,0);
+const buzz=()=>{if(S.vib&&navigator.vibrate)navigator.vibrate(30)};
+let ac;
+function count(key,max){roll();const n=S.done[key]||0;if(n<max){S.done[key]=n+1;save();buzz();draw()}}
+function beep(f,d){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function tap(){roll();S.c[S.cur]=(S.c[S.cur]||0)+1;save();buzz();if(S.snd)beep(600,.08);draw()}
+function remind(n){S.every=n;S.next=Date.now()+n*6e4;save();if(n)beep(520,.6)}
+setInterval(()=>{if(S.every&&Date.now()>=S.next){S.next=Date.now()+S.every*6e4;save();salSound();buzz();const t=$('#toast');t.textContent=phrase();t.hidden=false;setTimeout(()=>t.hidden=true,8000)}},1000);
+function go(t){tab=t;pg=0;draw();scrollTo(0,0)}
+function draw(){roll();document.documentElement.classList.toggle('light',!!S.light);$('#app').innerHTML=V[tab]();$('#nav').innerHTML=[['home','الرئيسية'],['seb','السبحة'],['q','القرآن'],['azk','الأذكار'],['qb','القبلة'],['learn','تعلّم'],['set','الإعدادات']].map(x=>btn(`go('${x[0]}')`,x[1],tab==x[0])).join('')}
+// صور المصحف
+let pg=0,view='';
+function mushaf(n){pg=Math.min(604,Math.max(1,n||1));S.page=pg;save();tab='q';draw();scrollTo(0,0)}
+const q0=V.q;V.q=()=>{if(!pg)return `<div style="text-align:center">${btn('mushaf(S.page||(sur?sur[0].ayahs[0].page:1))','📖 المصحف المصوّر',1)}${sur?btn('mushaf(sur[0].ayahs[0].page)','صفحة هذه السورة'):''}</div>`+q0();
+const nav=`<div style="text-align:center">${btn('mushaf(pg-1)','السابقة')}<input type="number" min="1" max="604" value="${pg}" aria-label="رقم الصفحة" style="width:80px" onchange="mushaf(+this.value)">${btn('mushaf(pg+1)','التالية')}</div>`;
+return btn('pg=0;draw()','رجوع للسور')+nav+`<img class="page" alt="صفحة ${pg} من المصحف" src="https://cdn.jsdelivr.net/gh/AhmedMohamedGaber/motakafi-mushaf@v1/images/hafs/${String(pg).padStart(3,'0')}.webp" onerror="this.alt='تعذّر تحميل الصفحة. تأكد من الإنترنت.'">`+nav};
+// صوت التذكير
+const sal=new Audio();
+const db=f=>new Promise((ok,no)=>{const o=indexedDB.open('nooran',1);o.onupgradeneeded=()=>o.result.createObjectStore('f');o.onsuccess=()=>{const r=f(o.result.transaction('f','readwrite').objectStore('f'));r.onsuccess=()=>ok(r.result);r.onerror=no};o.onerror=no});
+async function salSound(){try{let u;const v=S.voice&&S.voice!='mine'?S.voice:'alafasy';
+u=(await get('ayah/33:56/ar.'+v)).audio;
+sal.src=u;await sal.play()}catch(e){beep(520,1.2)}}
+const PH=['اللهم صل وسلم على نبينا محمد','صلى الله عليه وسلم','اللهم صل على محمد وعلى آل محمد','سبحان الله','سبحان الله وبحمده','الحمد لله','لا إله إلا الله','الله أكبر','أستغفر الله'];
+const phrase=()=>S.phrase||PH[0];
+const sync=()=>{if(window.Android)Android.remind(S.every,phrase())};
+const remind0=remind;remind=n=>{remind0(n);sync()};
+const home1=V.home;V.home=()=>home1()+`<div class="c"><h2>نص التذكير</h2><select aria-label="نص التذكير" style="max-width:100%" onchange="S.phrase=this.value;save();sync()">${PH.map(t=>`<option ${t==phrase()?'selected':''}>${t}</option>`).join('')}</select><h2>صوت التلاوة داخل التطبيق</h2><select aria-label="القارئ" onchange="S.voice=this.value;save();salSound()">${R.map(r=>`<option value="${r[0]}" ${r[0]==(S.voice||'alafasy')?'selected':''}>${r[1]}</option>`).join('')}</select>${btn('salSound()','▶ جرّب')}<small>${window.Android?'الإشعار يصلك حتى والتطبيق مقفول':'للإشعار والتطبيق مقفول ثبّت نسخة Android'}</small></div>`;
+// إيقاف المشغل عند التنقل
+const draw0=draw;draw=function(){const v=[tab,pr,sur&&sur[0].number,pg].join();if(view&&v!=view){const f=$('#full');f.pause();f.removeAttribute('src');f.hidden=true;au.pause()}view=v;draw0()};
+
+draw();
+sync();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>

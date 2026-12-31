@@ -1,0 +1,118 @@
+name: Build APK
+on: [workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.7'}
+      - name: Create project
+        env:
+          SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: |
+          J=app/app/src/main/java/com/nexora/nooran
+          mkdir -p $J app/app/src/main/res/drawable
+          cp icon-192.png app/app/src/main/res/drawable/ic.png
+          cat > app/settings.gradle <<'X'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          include ':app'
+          X
+          cat > app/app/build.gradle <<'X'
+          plugins { id 'com.android.application' version '8.5.2' }
+          android {
+            namespace 'com.nexora.nooran'
+            compileSdk 34
+            defaultConfig { applicationId 'com.nexora.nooran'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.5' }
+          }
+          X
+          cat > app/app/src/main/AndroidManifest.xml <<'X'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET"/>
+            <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+            <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+            <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+            <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+            <uses-permission android:name="android.permission.VIBRATE"/>
+            <application android:label="نُوران" android:icon="@drawable/ic" android:theme="@android:style/Theme.Material.NoActionBar">
+              <activity android:name=".Main" android:exported="true" android:configChanges="orientation|screenSize">
+                <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+              </activity>
+              <receiver android:name=".Remind" android:exported="false">
+                <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>
+              </receiver>
+            </application>
+          </manifest>
+          X
+          cat > $J/Main.java <<'X'
+          package com.nexora.nooran;
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.os.*;
+          import android.webkit.*;
+          public class Main extends Activity {
+            static final String SITE = "__SITE__";
+            protected void onCreate(Bundle b) {
+              super.onCreate(b);
+              WebView w = new WebView(this);
+              setContentView(w);
+              w.getSettings().setJavaScriptEnabled(true);
+              w.getSettings().setDomStorageEnabled(true);
+              w.getSettings().setGeolocationEnabled(true);
+              w.addJavascriptInterface(this, "Android");
+              w.setWebChromeClient(new WebChromeClient() {
+                public void onGeolocationPermissionsShowPrompt(String o, GeolocationPermissions.Callback c) { c.invoke(o, true, false); }
+              });
+              w.setWebViewClient(new WebViewClient() {
+                public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                  if (r.getUrl().toString().toLowerCase().startsWith(SITE.toLowerCase())) return false;
+                  try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); } catch (Exception e) {}
+                  return true;
+                }
+              });
+              w.loadUrl(SITE);
+              if (Build.VERSION.SDK_INT >= 33)
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS", "android.permission.ACCESS_FINE_LOCATION"}, 1);
+              else requestPermissions(new String[]{"android.permission.ACCESS_FINE_LOCATION"}, 1);
+            }
+            @JavascriptInterface
+            public void remind(int minutes, String text) {
+              android.content.SharedPreferences p = getSharedPreferences("s", 0);
+              if (p.getInt("m", 0) == minutes && text.equals(p.getString("t", ""))) return;
+              p.edit().putInt("m", minutes).putString("t", text).apply();
+              Remind.schedule(this);
+            }
+          }
+          X
+          sed -i "s#__SITE__#$SITE#" $J/Main.java
+          cat > $J/Remind.java <<'X'
+          package com.nexora.nooran;
+          import android.app.*;
+          import android.content.*;
+          public class Remind extends BroadcastReceiver {
+            static void schedule(Context c) {
+              AlarmManager a = c.getSystemService(AlarmManager.class);
+              PendingIntent i = PendingIntent.getBroadcast(c, 1, new Intent(c, Remind.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+              a.cancel(i);
+              int m = c.getSharedPreferences("s", 0).getInt("m", 0);
+              if (m > 0) a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + m * 60000L, i);
+            }
+            public void onReceive(Context c, Intent in) {
+              if (!Intent.ACTION_BOOT_COMPLETED.equals(in.getAction())) {
+                NotificationManager n = c.getSystemService(NotificationManager.class);
+                n.createNotificationChannel(new NotificationChannel("z", "التذكير", NotificationManager.IMPORTANCE_HIGH));
+                PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, Main.class), PendingIntent.FLAG_IMMUTABLE);
+                n.notify(1, new Notification.Builder(c, "z").setSmallIcon(android.R.drawable.ic_popup_reminder)
+                  .setContentTitle("نُوران").setContentText(c.getSharedPreferences("s", 0).getString("t", ""))
+                  .setContentIntent(open).setAutoCancel(true).build());
+              }
+              schedule(c);
+            }
+          }
+          X
+      - run: gradle -p app assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: {name: nooran-apk, path: app/app/build/outputs/apk/debug/app-debug.apk}
