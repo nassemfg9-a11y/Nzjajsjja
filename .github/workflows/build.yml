@@ -26,7 +26,7 @@ jobs:
           android {
             namespace 'com.nexora.nooran'
             compileSdk 34
-            defaultConfig { applicationId 'com.nexora.nooran'; minSdk 26; targetSdk 34; versionCode 6; versionName '2.0' }
+            defaultConfig { applicationId 'com.nexora.nooran'; minSdk 26; targetSdk 34; versionCode 7; versionName '3.0' }
           }
           X
           cat > app/app/src/main/AndroidManifest.xml <<'X'
@@ -157,19 +157,19 @@ jobs:
               PendingResult done = goAsync();
               new Thread(() -> {
                 long next = 900000;
-                try (java.io.InputStream s = new java.net.URL(Main.SITE + "config.json?t=" + System.currentTimeMillis()).openStream()) {
-                  org.json.JSONObject m = new org.json.JSONObject(new java.util.Scanner(s, "UTF-8").useDelimiter("\\A").next()).getJSONObject("msg");
+                try (java.io.InputStream s = new java.net.URL("https://firestore.googleapis.com/v1/projects/noran-f0fc0/databases/(default)/documents/public/latest").openStream()) {
+                  org.json.JSONObject m = new org.json.JSONObject(new java.util.Scanner(s, "UTF-8").useDelimiter("\\A").next()).getJSONObject("fields");
                   SharedPreferences p = c.getSharedPreferences("s", 0);
-                  long wait = m.getLong("at") - System.currentTimeMillis();
+                  long wait = m.getJSONObject("at").getLong("integerValue") - System.currentTimeMillis();
                   if (wait > 0) next = Math.min(next, wait + 1000);
-                  else if (m.getLong("id") != p.getLong("msg", 0)) {
-                    p.edit().putLong("msg", m.getLong("id")).apply();
+                  else if (m.getJSONObject("id").getLong("integerValue") != p.getLong("msg", 0)) {
+                    p.edit().putLong("msg", m.getJSONObject("id").getLong("integerValue")).apply();
                     NotificationManager n = c.getSystemService(NotificationManager.class);
                     n.createNotificationChannel(new NotificationChannel("admin", "رسائل الإدارة", NotificationManager.IMPORTANCE_HIGH));
                     PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, Main.class), PendingIntent.FLAG_IMMUTABLE);
                     n.notify(2, new Notification.Builder(c, "admin").setSmallIcon(android.R.drawable.ic_dialog_info)
-                      .setContentTitle("الإدارة: " + m.optString("title")).setContentText(m.optString("text"))
-                      .setStyle(new Notification.BigTextStyle().bigText(m.optString("text")))
+                      .setContentTitle("الإدارة: " + m.getJSONObject("title").optString("stringValue")).setContentText(m.getJSONObject("text").optString("stringValue"))
+                      .setStyle(new Notification.BigTextStyle().bigText(m.getJSONObject("text").optString("stringValue")))
                       .setContentIntent(open).setAutoCancel(true).build());
                   }
                 } catch (Exception e) {}
